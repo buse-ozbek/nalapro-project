@@ -67,9 +67,7 @@ Weights & Biases dashboard: <https://wandb.ai/buse-ozbek-hochschule-luzern/nalap
   on Vertex AI via the OpenAI-compatible Chat Completions API)
 - **Google Cloud Vertex AI (Model-as-a-Service)** — hosting and serving
   Llama-3.3 70B
-- **AI assistant: Claude (Anthropic)** — used for debugging Vertex AI
-  token-expiry handling, designing the Task 4 recovery logic, structuring
-  the comparison narrative, and report drafting. All code was reviewed
+- **AI assistant: Claude (Anthropic)** — used for coding and debugging assistance. All code was reviewed
   and is understood by the author.
 
 ## Author

@@ -1,14 +1,16 @@
 # NALAPRO Project — Text Classification on 20 Newsgroups
 
 This repository contains four experiments in text classification on the
-20 Newsgroups dataset (`sklearn.datasets.fetch_20newsgroups`), each
-applying a different family of NLP techniques to the same train/test
-split (11,314 / 7,532 documents, 20 classes). The four tasks form a
+20 Newsgroups dataset (`sklearn.datasets.fetch_20newsgroups`), plus a
+bonus parameter-efficient fine-tuning experiment, each applying a
+different family of NLP techniques to the same train/test split
+(11,314 / 7,532 documents, 20 classes). The four core tasks form a
 progression from classical vectorisation to a 70-billion-parameter LLM,
 all evaluated with the same metrics (accuracy + macro F1) for a direct
-comparison. The full scientific write-up will be at the report.
-Notebooks contain the code and outputs; the report contains the
-discussion and analysis.
+comparison. The bonus task uses QLoRA to fine-tune a smaller Llama
+model and quantify how much fine-tuning improves an LLM on this task.
+The full scientific write-up will be at the report. Notebooks contain
+the code and outputs; the report contains the discussion and analysis.
 
 ## Results summary
 
@@ -22,6 +24,15 @@ discussion and analysis.
 | 3 | BERT base (MLM-adapted + fine-tune) | **0.8401** | **0.8321** |
 | 4 zero-shot | Llama-3.3 70B Instruct (Vertex AI MaaS) | 0.7185 | 0.6850 |
 | 4 few-shot | Llama-3.3 70B Instruct, 4 examples | 0.7379 | 0.6989 |
+| Bonus (baseline) | Llama-3.2 1B Instruct, zero-shot | 0.1150 | 0.0770 |
+| Bonus (baseline) | Llama-3.2 1B Instruct, few-shot | 0.0750 | 0.0428 |
+| Bonus | Llama-3.2 1B Instruct, QLoRA fine-tune | **0.7250** | **0.7048** |
+
+> Bonus is evaluated on the same fixed 200-document subset of the test
+> set used in Task 4 (seed=42), so the three rows above are directly
+> comparable to each other and to the Task 4 numbers on the same 200
+> documents (Task 4 was additionally evaluated on the full 7,532-doc
+> test set; the 0.7185 / 0.7379 figures above are the full-set numbers).
 
 ## Notebooks
 
@@ -36,6 +47,12 @@ discussion and analysis.
 - **`Task4.ipynb`** — Llama-3.3-70B zero-shot and few-shot classification
   via the Vertex AI OpenAI-compatible Chat Completions API. Includes
   the recovery logic for handling 1-hour token expiry on long runs.
+- **`Bonus.ipynb`** — Parameter-efficient fine-tuning of
+  Llama-3.2-1B-Instruct using QLoRA (4-bit NF4 base + LoRA adapters on
+  `q_proj`/`v_proj` + fp32 classification head). The same 1B model is
+  also evaluated in prompt-only zero-shot and few-shot settings on the
+  same 200-document test set, so the three configurations isolate the
+  effect of fine-tuning on a fixed base model.
 
 ## How to reproduce
 
@@ -50,11 +67,15 @@ The dataset is fetched automatically by `sklearn.datasets.fetch_20newsgroups`
   `google.colab` (standard Colab, not Colab Enterprise), and (c) GCP
   billing (free education voucher used here). Replace `PROJECT_ID` in
   Cell 2 with your own GCP project ID.
+- Bonus: requires (a) a HuggingFace account with access to
+  `meta-llama/Llama-3.2-1B-Instruct` (gated model — accept the licence
+  on the model card) and a Read token, and (b) a T4 GPU runtime
+  (Colab Pro recommended for stability over the ~1 hour run). Paste
+  the HF token into the login cell and run all.
 
 ## Experiment tracking
 
 Weights & Biases dashboard: <https://wandb.ai/buse-ozbek-hochschule-luzern/nalapro-project>
-
 
 ## Tools used
 
@@ -67,8 +88,10 @@ Weights & Biases dashboard: <https://wandb.ai/buse-ozbek-hochschule-luzern/nalap
   on Vertex AI via the OpenAI-compatible Chat Completions API)
 - **Google Cloud Vertex AI (Model-as-a-Service)** — hosting and serving
   Llama-3.3 70B
-- **AI assistant: Claude (Anthropic)** — used for coding and debugging assistance. All code was reviewed
-  and is understood by the author.
+- **HuggingFace PEFT, bitsandbytes** — Bonus task (LoRA adapters,
+  4-bit NF4 quantisation for QLoRA)
+- **AI assistant: Claude (Anthropic)** — used for coding and debugging
+  assistance. All code was reviewed and is understood by the author.
 
 ## Author
 
